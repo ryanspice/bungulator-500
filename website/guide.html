@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How-to guide - Bungulator 500</title>
+<meta name="description" content="Set up Bungulator 500 for your Twitch, Kick or YouTube stream: quick start, OBS capture, Streamer.bot chat bridge, track cards, camera and mode settings, giveaways and troubleshooting.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+ <header class="site">
+  <a class="logo" href="index.html">Bungulator <em>500</em></a>
+  <nav class="top" aria-label="Main">
+   <a href="index.html">Home</a>
+   <a href="guide.html">How-to</a>
+   <a href="faq.html">FAQ</a>
+   <a href="demo/index.html">Try the demo</a>
+   <a class="cta" href="#quick-start">Quick start</a>
+  </nav>
+ </header>
+
+ <div class="doc">
+  <nav class="toc" aria-label="On this page">
+   <b>On this page</b>
+   <a href="#quick-start">1. Quick start</a>
+   <a href="#what-you-need">What you need</a>
+   <a href="#obs">OBS capture</a>
+   <a href="#chat">Connecting chat</a>
+   <a href="#settings">Broadcast settings</a>
+   <a href="#modes">Loop, avatars &amp; chat clouds</a>
+   <a href="#track-names">Track name cards</a>
+   <a href="#commands">Viewer commands</a>
+   <a href="#giveaways">Running a giveaway</a>
+   <a href="#points">Career points &amp; coins</a>
+   <a href="#troubleshooting">Troubleshooting</a>
+   <a href="#privacy">Privacy &amp; data</a>
+  </nav>
+
+  <article class="doc-body">
+   <span class="kicker">Streamer how-to</span>
+   <h1 style="font-size:clamp(38px,5vw,64px)">From download to <em>first heat</em></h1>
+   <p class="lead" style="font-size:17px">This guide walks through a safe private test heat. Everything runs on your own PC; viewers only need to watch your stream and type in chat.</p>
+
+   <div class="callout warn"><b>Test before you go live.</b> The Streamer.bot bridge and OBS browser source are included, but live Twitch, Kick and YouTube connections have not been validated against a public channel in this build. Run a private test round, check each platform's commands, and review your platform's giveaway and branded-content rules first.</div>
+
+   <h2 id="quick-start">1. Quick start</h2>
+   <ol>
+    <li><b>Start the host.</b> Double-click <code>Play.cmd</code> in the project folder. It builds the native GPUI renderer if needed, starts the local Python host, opens the control room at <code>http://127.0.0.1:8766/</code> and launches the <b>Orbit Drop - Race Feed</b> window. Keep the console open while you stream.</li>
+    <li><b>Add it to OBS.</b> Use <b>Window Capture</b> on <code>Orbit Drop - Race Feed</code> with <em>Client Area</em> enabled, or add a <b>Browser Source</b> pointing at <code>http://127.0.0.1:8766/?obs</code> (1920 × 1080). Full details in <a href="#obs">OBS capture</a>.</li>
+    <li><b>Run a no-chat rehearsal.</b> In the control room press <b>+ 24 demo</b>, then <b>Start race ▶</b>. The 24 fictional racers let you check the cameras, overlays and your OBS crop before any viewer joins. Demo racers never earn wins or points and block giveaways until you press <b>New lobby</b>.</li>
+    <li><b>Pick a track.</b> Open <b>Broadcast settings</b>, click one of the six track-name cards (or type your own name and press <b>Apply to stream</b>). Nothing is shown on stream until you choose.</li>
+    <li><b>Connect chat.</b> Start Streamer.bot's WebSocket server and connect your channels as described in <a href="#chat">Connecting chat</a>. The Quick connect card on the control room turns green when it is subscribed.</li>
+    <li><b>Go live.</b> Press <b>New lobby</b>, announce the commands, let viewers type <code>!play</code> or <code>!enter</code>, then press <b>Start race ▶</b>.</li>
+   </ol>
+
+   <h2 id="what-you-need">What you need</h2>
+   <table class="ref">
+    <tr><th>Item</th><th>Why</th></tr>
+    <tr><td>Windows 10/11 PC</td><td>The native GPUI renderer and launchers are Windows builds. The browser demo runs anywhere with a modern browser.</td></tr>
+    <tr><td>Python 3.12 + aiohttp</td><td>Runs the local host, simulation, WebSocket feed and dashboard.</td></tr>
+    <tr><td>OBS Studio</td><td>Captures the race window or browser source for your stream. Use client-area capture to crop the window frame.</td></tr>
+    <tr><td>Streamer.bot</td><td>Optional but needed for live chat. Its local WebSocket server supplies chat, cheers, super chats, memberships and raids.</td></tr>
+    <tr><td>Rust + MSVC Build Tools</td><td>Only needed to rebuild the native renderer from source. Prebuilt launchers use the executable in <code>%LOCALAPPDATA%\OrbitDrop\target</code> when present.</td></tr>
+   </table>
+
+   <h2 id="obs">OBS capture</h2>
+   <h3>Native GPUI window (recommended)</h3>
+   <ul>
+    <li>In OBS choose <b>Sources → + → Window Capture</b> and select <b>Orbit Drop - Race Feed</b>.</li>
+    <li>Set the capture method to automatic or Windows 10 (1903 and up) and enable <b>Client Area</b> so only the game renders, not the title bar.</li>
+    <li>The window is resizable and remembers nothing: drag it to your canvas size or press <b>F11</b> in the window for borderless fullscreen. Press <b>Escape</b> to leave fullscreen.</li>
+    <li>If you accidentally close the race window, run <code>RaceFeed.cmd</code> to reattach a new one; the host keeps running.</li>
+    <li>No browser or chat window is required on stream. The Svelte control room stays on your second monitor or behind OBS.</li>
+   </ul>
+   <h3>Browser source (OBS or shareable web view)</h3>
+   <ul>
+    <li>Add a <b>Browser Source</b> with URL <code>http://127.0.0.1:8766/?obs</code>, 1920 × 1080. The <code>?obs</code> view hides the footer, giveaway inputs and settings panel; the in-race HUD, sponsor, Meanut, chat clouds and shout-outs still draw on the canvas.</li>
+    <li>The host page without <code>?obs</code> is the full control room for your second monitor.</li>
+   </ul>
+
+   <h2 id="chat">Connecting chat</h2>
+   <ol>
+    <li>In Streamer.bot open <b>Servers → WebSocket Server</b> and start it on <code>127.0.0.1</code> port <code>8080</code>, path <code>/</code>. Leave authentication off on a trusted PC, or set the environment variable <code>STREAMERBOT_PASSWORD</code> in the process that launches Play.cmd. Never put passwords in project files.</li>
+    <li>Connect your Twitch, Kick and/or YouTube accounts inside Streamer.bot. Only connect the channels you want feeding this lobby.</li>
+    <li>Start Play.cmd. The host subscribes to chat plus alert events and prints its status; the control room shows <b>Streamer.bot · Subscribed</b> when the socket handshake succeeds. A subscription alone does not prove a particular channel is live, so send <code>!play</code> in each chat during a private test.</li>
+    <li>Choose <b>Entries</b> in Broadcast settings <em>before</em> the first viewer joins: <b>All three platforms</b>, Twitch only, YouTube only or Kick only. The pool locks as soon as the first racer enters and stays for the session's next lobbies.</li>
+   </ol>
+   <div class="callout"><b>Twitch simulcasts:</b> Twitch's <a href="https://help.twitch.tv/s/article/simulcasting-guidelines">simulcasting guidelines</a> restrict combining other platforms' activity in a Twitch simulcast. If you simulcast to Twitch, use <b>Twitch only</b> entries for that output and check the current terms yourself.</div>
+
+   <h2 id="settings">Broadcast settings reference</h2>
+   <p>Open <b>Broadcast settings</b> at the bottom right of the control room. Changes apply to the native window and the OBS browser view together; they never change physics or prize odds.</p>
+   <table class="ref">
+    <tr><th>Setting</th><th>What it does</th></tr>
+    <tr><td>Track name cards</td><td>Six freshly generated name cards every lobby. Click a card to pick it, click again to clear, or type a custom name (up to 22 characters). Blank keeps the name hidden on stream. Your chosen name stays for later heats in the same session; a new lobby re-rolls cards only when no name is set.</td></tr>
+    <tr><td>Palette</td><td>Sunset, Lagoon or Candy colour grading for the course.</td></tr>
+    <tr><td>Camera</td><td>Director (automatic cuts), Chase, Aerial, Sweep, Finish, Grandstand or Overhead. Director never switches to the finish camera during Loop mode.</td></tr>
+    <tr><td>Impact sparks</td><td>Toggles impact particles and the two-step speed-pad ghost trail.</td></tr>
+    <tr><td>Endless loop race</td><td>Finish line wraps every racer back to the start grid and increments their lap counter. The race runs until you press New lobby. Giveaways are disabled while Loop mode is on and loop mode cannot be enabled while a giveaway is open.</td></tr>
+    <tr><td>Avatar mode / skinned balls</td><td>Every account gets a stable skin: platform-coloured ring (Twitch purple, YouTube red, Kick green), one of six patterns and its display-name initial. The same viewer keeps the same ball between heats and restarts.</td></tr>
+    <tr><td>Chat clouds &amp; donation shout-outs</td><td>Viewer chat lines and emoji appear as fading bubbles along the free left and right screen edges. Cheers, super chats, subscriptions, gifted subs/memberships, sponsors and raids appear as gold shout-out banners near the bottom edge. Turn off to keep the screen clean.</td></tr>
+    <tr><td>Entries</td><td>Lobby pool lock described above.</td></tr>
+    <tr><td>Sponsor</td><td>Up to 28 characters shown on the top strip, start/finish gates and native HUD. Keep sponsorship disclosures separate and verbal.</td></tr>
+   </table>
+   <p>Press <b>Apply to stream</b>. The output reads <b>On air ✓</b> when accepted, or explains if the lobby is locked (entries pool change or giveaway conflict).</p>
+
+   <h2 id="modes">Loop mode, avatar mode and chat clouds</h2>
+   <h3>Endless loop race</h3>
+   <p>Turn on <b>Endless loop race</b> and press Start race. When the leader crosses the finish line their marble and everyone behind them wrap back to the start, lap counters increase and the HUD switches from quarter checkpoints to <code>LAP n / LOOP</code>. The race stays in Racing until you press <b>New lobby</b>. Quarter and coin points are still only credited once per account per round, so looping cannot farm career points.</p>
+   <h3>Avatar mode</h3>
+   <p>Turn on <b>Avatar mode / skinned balls</b>. Ball colour palette, pattern, platform ring and initial are derived from the viewer's platform account ID, so two viewers with the same display name still look different. Avatar mode also works in the browser OBS view.</p>
+   <h3>Chat clouds &amp; shout-outs</h3>
+   <p>With the chat toggle on, every non-command message becomes an edge bubble for about six seconds (emoji messages get a pink underline, plain messages mint). Alert events become gold shout-out banners for about eight seconds. Only public display names and message text are drawn; account IDs are never shown on stream. Messages beginning with <code>!</code> are treated as commands and do not cloud the view.</p>
+
+   <h2 id="track-names">Track name cards</h2>
+   <p>Each new lobby rolls six name cards such as "Neon Speedway" or "Coconut Cove". Until you pick a card or type a name, the native window shows no track title and the browser view reads <code>GRID READY</code>. Pick a card in Broadcast settings and press Apply; the name appears in the top-left HUD on the next feed update, on the start gate and on the bottom grid bar.</p>
+
+   <h2 id="commands">Viewer commands</h2>
+   <table class="ref">
+    <tr><th>Command</th><th>Effect</th></tr>
+    <tr><td><code>!play</code> / <code>!enter</code></td><td>Joins the lobby during the Lobby phase from an allowed pool. One entry per platform account ID; duplicates are ignored. Messages without an account ID are ignored.</td></tr>
+    <tr><td><code>!claim</code></td><td>Only the selected winner's platform account can claim an open giveaway while it is unclaimed.</td></tr>
+   </table>
+   <p>Commands are case-insensitive. Chat viewers on other platforms cannot claim each other's prizes; there is no cross-platform account linking.</p>
+
+   <h2 id="giveaways">Running a giveaway</h2>
+   <ol>
+    <li>Start with <b>New lobby</b> for a clean pool. Demo racers must be cleared first; they block giveaways.</li>
+    <li>Type the prize and click <b>Open giveaway</b>. Existing real lobby entries carry over. Announce eligibility and rules in chat yourself.</li>
+    <li>Use <b>Draw now</b> for a uniform random pick or <b>Start race ▶</b> for a race winner. Either locks entries. Loop mode must be off.</li>
+    <li>The winner's platform and name are shown on the control room, native window and OBS view. Only that account's <code>!claim</code> marks it claimed. Verify the account privately before delivering a prize; never ask for personal details in public chat.</li>
+    <li><b>Redraw</b> permanently excludes the previous pick for that round and picks again. <b>Close unclaimed</b> ends the draw without a prize. Pending draws recover after a host restart; open lobbies and unfinished races do not.</li>
+   </ol>
+   <p>Keep <code>wins.db</code> private. Its <code>draws</code> and <code>pending</code> tables contain prize details, account IDs, names, timestamps and entry counts.</p>
+
+   <h2 id="points">Career points and coins</h2>
+   <ul>
+    <li>Each real platform account earns <b>10 points</b> at each quarter checkpoint (437.5 m, 875 m, 1312.5 m, 1750 m). Only the winner earns Q4 because the first finish ends the round.</li>
+    <li>Each of the 18 coins on the course awards <b>1 point</b> to every racer who touches it. Coins are not exclusive; duplicate pickups by the same account in the same round do not pay twice.</li>
+    <li>Points are stored locally in <code>wins.db</code> keyed by platform account ID, not display name. Demo racers, random draws and redraws earn nothing. Points never affect speed, entry odds or prizes.</li>
+    <li>The right sidebar alternates between Career Points and All-time Wins; the dropdown pool filter applies to both views.</li>
+   </ul>
+
+   <h2 id="troubleshooting">Troubleshooting</h2>
+   <table class="ref">
+    <tr><th>Symptom</th><th>Fix</th></tr>
+    <tr><td>Quick connect card stays orange</td><td>Confirm Streamer.bot's WebSocket server is running on <code>127.0.0.1:8080</code>. If authentication is enabled, set <code>STREAMERBOT_PASSWORD</code> before launching. The host retries every 4 seconds.</td></tr>
+    <tr><td>Native window never opens</td><td>Run <code>Arcade.cmd</code> once to build the renderer. Check the console for Cargo or MSVC errors; Run <code>RaceFeed.cmd</code> to reattach a window to a running host.</td></tr>
+    <tr><td><code>!play</code> in chat does nothing</td><td>Check the race phase is Lobby (not Racing or Winner). Check your Entries pool matches the platform you typed in, and that the message carries an account ID. Type <code>!play</code> in each channel during a private test.</td></tr>
+    <tr><td>Giveaway button is greyed out</td><td>Either Loop mode is on, a giveaway is already active, or demo racers are in the lobby. Turn Loop off, finish the current draw, or press New lobby to clear demo entries.</td></tr>
+    <tr><td>Pool change is rejected</td><td>The entries pool locks after the first viewer joins. Press New lobby, change Entries, then Apply before anyone joins.</td></tr>
+    <tr><td>Browser view looks shifted in OBS</td><td>Set the browser source to 1920 × 1080 and make sure the URL ends in <code>/?obs</code>. The native window can instead be captured directly with client area enabled.</td></tr>
+    <tr><td>Everything is slow with hundreds of racers</td><td>Use the native window for the stream and keep the control room closed during the heat. Close other heavy apps. Practical entrant limits depend on your CPU and OBS settings.</td></tr>
+   </table>
+
+   <h2 id="privacy">Privacy &amp; data</h2>
+   <ul>
+    <li>Everything is local. Account IDs, display names, wins, points, checkpoint crossings, coins and draw records live in <code>wins.db</code> in the project folder. No cloud sync, no analytics, no payout or sponsor API is connected.</li>
+    <li>Tell viewers what you collect and why before opening entries or persistence. Publish eligibility, regions, age, dates, prize value, claim deadline, redraw rules, retention, contact and dispute terms for giveaways, and follow local contest law and each platform's rules (for example <a href="https://support.google.com/youtube/answer/1620498">YouTube contest policies</a>).</li>
+    <li>Delete entries, points or the database to honour removal requests. Back up and protect <code>wins.db</code> if you keep it.</li>
+    <li>The standalone <code>demo/index.html</code> and <code>Arcade.pyw</code> exhibition run entirely in memory or with simulated racers and never touch <code>wins.db</code> or live chat.</li>
+   </ul>
+
+   <div class="cta-band">
+    <div><h2>Still curious?</h2><p>Check the FAQ for quick answers about accounts, music, hosting and more.</p></div>
+    <div class="actions" style="margin:0"><a class="btn mint" href="faq.html">Open the FAQ</a><a class="btn alt" href="index.html">Back to home</a></div>
+   </div>
+  </article>
+ </div>
+</div>
+</body>
+</html>

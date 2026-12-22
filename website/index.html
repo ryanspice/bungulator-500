@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bungulator 500 - The marble race for your chat</title>
+<meta name="description" content="Bungulator 500 is a retro arcade marble racer for Twitch, Kick and YouTube chat. Viewers type !play, six cameras chase the pack, monkeys throw bananas, and one winner takes the podium. Runs locally with OBS and Streamer.bot.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+ <header class="site">
+  <a class="logo" href="index.html">Bungulator <em>500</em></a>
+  <nav class="top" aria-label="Main">
+   <a href="index.html">Home</a>
+   <a href="guide.html">How-to</a>
+   <a href="faq.html">FAQ</a>
+   <a href="demo/index.html">Try the demo</a>
+   <a class="cta" href="guide.html#quick-start">Set it up</a>
+  </nav>
+ </header>
+
+ <section class="hero">
+  <div>
+   <span class="kicker">Arcade marble racing for live chat</span>
+   <h1>Three chats.<br>One race.<br><em>One winner.</em></h1>
+   <p class="lead">Bungulator 500 turns your Twitch, Kick and YouTube viewers into marbles on a wild, randomly generated SNES-style coast. They join with <b>!play</b>, the cameras chase every turn, and one lucky ball crosses the line for the prize.</p>
+   <div class="actions">
+    <a class="btn" href="guide.html#quick-start">Get started free</a>
+    <a class="btn alt" href="#how">See how it works</a>
+    <a class="btn mint" href="demo/index.html">Play the browser demo</a>
+   </div>
+   <div class="note">No viewer downloads. No cloud account. Runs on your streaming PC, ready for OBS.</div>
+   <div class="chips" aria-label="Supported platforms">
+    <span class="chip tw">TWITCH</span><span class="chip yt">YOUTUBE</span><span class="chip kk">KICK</span>
+   </div>
+  </div>
+  <figure class="screen">
+   <img src="assets/chase.png" alt="Bungulator 500 native GPUI race view: chunky pixel-art avatar marbles racing along a coast road with the leaderboard on the right and Meanut in the corner" width="1104" height="611">
+   <figcaption><span>LIVE GPUI RACE VIEW</span><span>CAM 01 / CHASE</span></figcaption>
+  </figure>
+ </section>
+
+ <div class="bar"></div>
+ <div class="marquee" aria-hidden="true"><div>BANANA SLIPS &nbsp;✦&nbsp; RANDOM TRACKS &nbsp;✦&nbsp; SIX CAMERAS &nbsp;✦&nbsp; COINS + CHECKPOINTS &nbsp;✦&nbsp; AVATAR BALLS &nbsp;✦&nbsp; CHAT CLOUDS &nbsp;✦&nbsp; DONATION SHOUT-OUTS &nbsp;✦&nbsp; ENDLESS LOOP MODE &nbsp;✦&nbsp; BANANA SLIPS &nbsp;✦&nbsp; RANDOM TRACKS &nbsp;✦&nbsp; SIX CAMERAS &nbsp;✦&nbsp; COINS + CHECKPOINTS &nbsp;✦&nbsp; AVATAR BALLS &nbsp;✦&nbsp; CHAT CLOUDS &nbsp;✦&nbsp; DONATION SHOUT-OUTS &nbsp;✦&nbsp; ENDLESS LOOP MODE &nbsp;✦&nbsp;</div></div>
+
+ <section class="block" id="features">
+  <h2>Built for a live show</h2>
+  <p class="sub">Every heat is a little different: the course rolls new hills, banking and turns after the launch straight, and the streamer keeps control of the look, the lobby and the prize.</p>
+  <div class="grid">
+   <div class="card"><h3><span class="ico">🏁</span>Real marble physics</h3><p>Banked turns, climbs and descents actually push the marbles around. Bumpers, boost chevrons and brake strips keep every heat tense.</p></div>
+   <div class="card mint"><h3><span class="ico">🐒</span>Jungle hazards</h3><p>Trackside monkeys lob banana peels, rare jump ramps launch marbles, and a bad landing can fling a ball off the track before it auto-recovers.</p></div>
+   <div class="card pink"><h3><span class="ico">🎥</span>Seven cameras</h3><p>Let the Director cut between chase, trackside sweeps, aerial and overhead shots, or pin your favourite view. Standings follow what the camera can see.</p></div>
+   <div class="card"><h3><span class="ico">🥜</span>Meanut the mascot</h3><p>Your dancing peanut host reacts to lead changes, slips and wins, cycles through idle routines, and sends a big victory kiss from the podium.</p></div>
+   <div class="card mint"><h3><span class="ico">🪙</span>Career points</h3><p>Four quarter checkpoints are worth 10 points each and every coin is worth 1. Points persist locally per platform account, with duplicate pickups blocked.</p></div>
+   <div class="card pink"><h3><span class="ico">🪩</span>Avatar balls</h3><p>Flip on Avatar mode for persistent skinned marbles: platform-coloured rings, unique patterns and each racer's initial so chat can spot their ball instantly.</p></div>
+   <div class="card"><h3><span class="ico">💬</span>Chat clouds &amp; shout-outs</h3><p>Viewer messages and emoji float along the free screen edges. Cheers, super chats, memberships and raids get their own gold shout-out banner.</p></div>
+   <div class="card mint"><h3><span class="ico">♾️</span>Endless loop mode</h3><p>Toggle Loop mode and the finish line becomes the start line. Perfect for filler segments, subathons and chill streams between giveaways.</p></div>
+   <div class="card pink"><h3><span class="ico">🎁</span>Giveaways that behave</h3><p>Open a prize, pick a race or uniform random draw, redraw excluded winners, and only the winning account can <b>!claim</b>. Pending draws survive restarts.</p></div>
+   <div class="card"><h3><span class="ico">🖥️</span>GPUI + OBS</h3><p>The race renders natively in Rust/GPUI as a chunky pixel console window. Capture it in OBS, or use the HTML browser source and Svelte control room.</p></div>
+  </div>
+ </section>
+
+ <section class="block" id="how">
+  <h2>How it works</h2>
+  <p class="sub">No viewer installs, no game server, no peer-to-peer networking. Viewers watch your stream and join through the chat they already use.</p>
+  <div class="steps3">
+   <div class="card step"><h3>Start the host</h3><p>Double-click <code>Play.cmd</code>. The local Python host opens the streamer control room and launches the native GPUI race window.</p></div>
+   <div class="card step"><h3>Connect chat &amp; OBS</h3><p>Start Streamer.bot's WebSocket server on <code>127.0.0.1:8080</code> and connect your channels. Capture <b>Orbit Drop - Race Feed</b> in OBS (or the browser source).</p></div>
+   <div class="card step"><h3>Run the heat</h3><p>Pick a track card, choose your entries pool and press <b>Start race</b>. Viewers type <code>!play</code>; the first ball home wins and types <code>!claim</code>.</p></div>
+  </div>
+ </section>
+
+ <section class="block" id="gallery">
+  <h2>Straight from the console</h2>
+  <div class="shots">
+   <figure class="screen">
+    <img src="assets/winner.png" alt="Winner screen with the winning marble on a gold podium while Meanut celebrates with heart eyes" width="824" height="601">
+    <figcaption><span>PODIUM · MEANUT VICTORY KISS</span><span>FINISH</span></figcaption>
+   </figure>
+   <div>
+    <figure class="screen" style="margin-bottom:14px">
+     <img src="assets/boost.png" alt="Overhead camera view of marbles with a speed boost ghost trail" width="824" height="601">
+     <figcaption><span>SPEED PAD TRAIL</span><span>CAM 06 / OVERHEAD</span></figcaption>
+    </figure>
+    <figure class="screen">
+     <img src="assets/lobby.png" alt="Starting grid lobby in the native renderer with Meanut waving, avatar balls on the grid and chat clouds along the edge" width="1104" height="611">
+     <figcaption><span>STARTING GRID</span><span>LOBBY</span></figcaption>
+    </figure>
+   </div>
+  </div>
+ </section>
+
+ <section class="cta-band">
+  <div>
+   <h2>Ready to roll?</h2>
+   <p>Try the browser demo in one click, then follow the five-minute setup guide to run a private test heat with your own chat.</p>
+  </div>
+  <div class="actions" style="margin:0">
+   <a class="btn" href="demo/index.html">Try the demo</a>
+   <a class="btn alt" href="guide.html">Read the how-to</a>
+   <a class="btn mint" href="faq.html">Browse the FAQ</a>
+  </div>
+ </section>
+
+ <footer class="site">
+  <div class="wrap">
+   <span>Bungulator 500 is a fan-made project for streamers. Not affiliated with or endorsed by Twitch, YouTube, Kick, TheBurntPeanut or Nintendo. Built for fun and for chat.</span>
+   <span><a href="guide.html">How-to</a> · <a href="faq.html">FAQ</a> · <a href="demo/index.html">Demo</a></span>
+  </div>
+ </footer>
+</div>
+</body>
+</html>

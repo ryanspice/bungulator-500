@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FAQ - Bungulator 500</title>
+<meta name="description" content="Answers to common questions about Bungulator 500: accounts, joining, giveaways, avatar mode, loop mode, chat clouds, GPUI, OBS, hosting, music and data.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+ <header class="site">
+  <a class="logo" href="index.html">Bungulator <em>500</em></a>
+  <nav class="top" aria-label="Main">
+   <a href="index.html">Home</a>
+   <a href="guide.html">How-to</a>
+   <a href="faq.html">FAQ</a>
+   <a href="demo/index.html">Try the demo</a>
+   <a class="cta" href="guide.html#quick-start">Set it up</a>
+  </nav>
+ </header>
+
+ <section class="block" style="padding-top:20px">
+  <span class="kicker">Frequently asked questions</span>
+  <h2 style="margin-top:14px">Everything you were about to ask</h2>
+  <p class="sub">Short answers for streamers and viewers. Deeper setup steps live in the <a href="guide.html">how-to guide</a>.</p>
+
+  <details class="faq" open><summary>Is Bungulator 500 an official Twitch, Kick, YouTube or TheBurntPeanut product?</summary><div class="a"><p>No. It is a fan-made arcade marble racer. It is not affiliated with or endorsed by Twitch, YouTube, Kick, TheBurntPeanut or Nintendo. Platform names and colors are used only to describe compatibility.</p></div></details>
+
+  <details class="faq"><summary>Do viewers need to install anything or connect to my PC?</summary><div class="a"><p>No. Viewers watch your stream and type in the chat they already use. The game is not peer-to-peer and exposes no public game endpoint: the simulation, chat bridge and renderer all run on the streamer's computer, and OBS captures the output.</p></div></details>
+
+  <details class="faq"><summary>How does a viewer join a race?</summary><div class="a"><p>During the Lobby phase they type <code>!play</code> or <code>!enter</code> in chat. The host receives the message through Streamer.bot's local WebSocket bridge, checks the entries pool, and adds one marble per platform account ID. Duplicate entries from the same account are ignored.</p></div></details>
+
+  <details class="faq"><summary>Which platforms are supported?</summary><div class="a"><p>Twitch, YouTube and Kick chat from Streamer.bot are wired up. For each lobby you can allow all three or lock entries to a single platform (useful for Twitch simulcasts, whose rules restrict mixing other platforms' activity on stream). Other services would need a new adapter that supplies verified account IDs and channel scoping.</p></div></details>
+
+  <details class="faq"><summary>Has the live chat bridge been tested against real channels?</summary><div class="a"><p>The host's WebSocket client, authentication handshake, event parsing, entry filtering, giveaways and simulated 603-racer load have been tested locally with synthetic packets. Live connections to public Twitch, Kick and YouTube channels through Streamer.bot have <b>not</b> been validated in this build. Run a private test round on every platform before relying on it on stream.</p></div></details>
+
+  <details class="faq"><summary>What is Endless loop mode?</summary><div class="a"><p>A Broadcast setting that turns the finish line into the start line. When racers cross 1,750 m they wrap to the grid, their lap count increases and the HUD shows <code>LAP n / LOOP</code> instead of quarter checkpoints. The race keeps running until you press New lobby. Loop mode is for casual/filler races only: it is blocked while a giveaway is open, and opening a giveaway is blocked while it is on. Career points still only pay once per account per round.</p></div></details>
+
+  <details class="faq"><summary>What is Avatar mode / skinned balls?</summary><div class="a"><p>An optional look where each marble becomes a personalised avatar: a platform-colored ring (Twitch purple, YouTube red, Kick green), a persistent pattern and the racer's initial. The skin comes from the account ID, so identical display names stay visually distinct and a viewer keeps the same ball between heats and restarts.</p></div></details>
+
+  <details class="faq"><summary>How do chat clouds and donation shout-outs work?</summary><div class="a"><p>When the chat overlay setting is on, ordinary viewer messages and emoji appear as short-lived bubbles hugging the left and right edges of the screen, away from the marbles and HUD. Cheers, super chats, subscriptions, gifted subs/memberships, sponsors and raids become gold shout-out banners near the bottom edge. Commands starting with <code>!</code> are not shown. Account IDs are never displayed, and the streamer can switch the whole overlay off in Broadcast settings.</p></div></details>
+
+  <details class="faq"><summary>How are track names chosen?</summary><div class="a"><p>Every new lobby generates six random name cards. The name stays hidden on stream until the streamer clicks a card or types a custom name (up to 22 characters) in Broadcast settings and applies it. Leaving the field blank keeps the title hidden. A chosen name follows the session's later heats; new lobbies only re-roll cards when no name is set.</p></div></details>
+
+  <details class="faq"><summary>How do giveaways pick a winner?</summary><div class="a"><p>The streamer opens a prize, then either races for it (first marble to 1,750 m) or presses Draw now for a uniform random pick from the lobby. Entries lock at that moment. Only the winning platform account can type <code>!claim</code>. Redraw permanently excludes previous picks for that round; Close unclaimed ends without a prize. Pending draws survive a host restart. Demo racers earn nothing and block giveaways.</p></div></details>
+
+  <details class="faq"><summary>What are career points and coins for?</summary><div class="a"><p>They are a local, permanent participation scoreboard. Every real account gets 10 points per quarter checkpoint crossed (the winner takes the fourth) and 1 point for every coin their marble touches. Coins are shared: several racers can collect the same coin. Points never change marble speed, giveaway odds or prizes, and are stored in the local <code>wins.db</code>.</p></div></details>
+
+  <details class="faq"><summary>Is the game really rendered with GPUI?</summary><div class="a"><p>Yes. The native race window is a Rust application using GPUI, drawing the whole course, racers, hazards, Meanut and HUD on a low-resolution virtual pixel grid for the chunky SNES look. It reads the live race feed from the Python host over a loopback WebSocket. The streamer dashboard is Svelte, and the optional OBS browser view uses a canvas port of the same renderer so it still works if you cannot capture a window.</p></div></details>
+
+  <details class="faq"><summary>Does it work on Mac or Linux?</summary><div class="a"><p>The native GPUI window and launchers are built for Windows. The standalone browser demo <code>demo/index.html</code> is portable to any modern browser, and the Python host itself is plain Python plus aiohttp, but OBS window capture of the native renderer has only been tested on Windows.</p></div></details>
+
+  <details class="faq"><summary>Do I need to host anything in the cloud?</summary><div class="a"><p>No. The current build runs entirely on the streamer's machine and has no public game server. A future public profiles/leaderboards site could be built as a SvelteKit front end with the existing PHP BoatNet account service, but that hosted sync is not implemented or deployed in this build, and scores remain local.</p></div></details>
+
+  <details class="faq"><summary>What about music licensing?</summary><div class="a"><p>The browser demo includes an original synthesized pulse-wave loop that plays only when Sound is enabled. For stream use, no music is required. If you want a track, an optional free-use alternative is <a href="https://incompetech.com/">Bit Shift</a> by Kevin MacLeod (incompetech.com), licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; credit the artist, title, source, license and any edits in your stream and VOD description, and keep license evidence. Verify claims with a private recording.</p></div></details>
+
+  <details class="faq"><summary>Can sponsors be shown on stream?</summary><div class="a"><p>Yes. Enter a sponsor name in Broadcast settings (up to 28 characters) and it appears on the top strip, start/finish gates and native HUD. No sponsor API, analytics or payouts are connected. Follow each platform's branded-content disclosure rules and identify sponsorship verbally as well.</p></div></details>
+
+  <details class="faq"><summary>What data is stored, and where?</summary><div class="a"><p><code>wins.db</code> in the project folder, a local SQLite database containing wins, career points, checkpoint/coin crossings, giveaway draws and any pending unclaimed draw payload. Nothing leaves your PC. The standalone browser demo and native Arcade exhibition keep everything in memory and never touch <code>wins.db</code> or live chat. Delete the file to reset all local scores and draws.</p></div></details>
+
+  <details class="faq"><summary>What are the system requirements and known limits?</summary><div class="a"><p>Windows 10/11, Python 3.12 with aiohttp, OBS Studio and optionally Streamer.bot. Building the native renderer needs Rust and MSVC Build Tools. There is no hard entrant cap; practical limits depend on CPU, OBS and local socket throughput. Separate simultaneous competitions would need separate instances and ports, which are outside this build.</p></div></details>
+
+  <div class="cta-band">
+   <div><h2>Ready to try it?</h2><p>Open the browser demo, or read the how-to guide and run a private test heat.</p></div>
+   <div class="actions" style="margin:0"><a class="btn" href="demo/index.html">Try the demo</a><a class="btn alt" href="guide.html">How-to guide</a><a class="btn mint" href="index.html">Back to home</a></div>
+  </div>
+ </section>
+
+ <footer class="site">
+  <div class="wrap">
+   <span>Bungulator 500 - fan-made arcade marble racing. Not affiliated with Twitch, YouTube, Kick, TheBurntPeanut or Nintendo.</span>
+   <span><a href="index.html">Home</a> · <a href="guide.html">How-to</a> · <a href="demo/index.html">Demo</a></span>
+  </div>
+ </footer>
+</div>
+</body>
+</html>
