@@ -1,6 +1,15 @@
 from bisect import bisect_left
 import secrets, time, math
 import asyncio, json, random, sqlite3, webbrowser, os, hashlib, base64, re
+
+# Windows schedules timers in 15.6 ms quanta by default, which turns the 60 Hz
+# feed loop into a stuttery 30 Hz one. Ask for 1 ms timer resolution.
+if os.name == 'nt':
+    try:
+        import ctypes
+        ctypes.windll.winmm.timeBeginPeriod(1)
+    except Exception:
+        pass
 from pathlib import Path
 from aiohttp import web, ClientSession, WSMsgType
 
@@ -393,15 +402,17 @@ async def run():
     last=loop.time()
     while True:
         now=loop.time()
+        ticked=0
         while last+1/60<=now:
             race.tick(1/60)
             last+=1/60
+            ticked+=1
         ps=list(race.players.values())
         if race.phase!='Lobby': ps.sort(key=lambda p:(-(p[13] if len(p)>13 else 0),-p[3]))
         if race.phase=='Winner':
             ps.remove(race.champion)
             ps.insert(0,race.champion)
-        if clients:
+        if clients and ticked:
             looping=bool(race.show.get('loop'))
             gaps=[race.gap(p[3]) for p in ps] if race.phase=='Racing' and not looping else []
             if len(gaps)>1:

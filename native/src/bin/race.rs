@@ -299,26 +299,43 @@ impl Paint {
         }
     }
     fn present(&self, win: &mut Window, w: f32, h: f32) {
-        for (y, row) in self.pixels.chunks_exact(self.w as usize).enumerate() {
-            let top = (y as f32 * h / self.h).round();
-            let bottom = ((y + 1) as f32 * h / self.h).round();
-            let mut i = 0;
-            while i < row.len() {
-                let col = row[i];
-                let start = i;
-                while i < row.len() && row[i] == col {
-                    i += 1
-                }
-                let x = (start as f32 * w / self.w).round();
-                let end = (i as f32 * w / self.w).round();
-                if bottom > top && end > x {
-                    win.paint_quad(fill(
-                        Bounds::new(point(px(x), px(top)), size(px(end - x), px(bottom - top))),
-                        rgb(col),
-                    ));
-                }
-            }
+        // One textured quad for the whole pixel buffer. Emitting a quad per
+        // colour run (the old path) meant tens of thousands of scene entries
+        // per frame and capped the feed at ~7 fps.
+        let mut bytes = vec![0u8; self.w as usize * self.h as usize * 4];
+        for (i, c) in self.pixels.iter().enumerate() {
+            // Atlas texture is BGRA-ordered.
+            let o = i * 4;
+            bytes[o] = (c & 255) as u8;
+            bytes[o + 1] = (c >> 8 & 255) as u8;
+            bytes[o + 2] = (c >> 16 & 255) as u8;
+            bytes[o + 3] = 255;
         }
+        let buf = image::RgbaImage::from_raw(self.w as u32, self.h as u32, bytes).unwrap();
+        let img = Arc::new(gpui::RenderImage::new(smallvec::SmallVec::from_buf([
+            image::Frame::new(buf),
+        ])));
+        let _ = win.paint_image(
+            Bounds::new(point(px(0.), px(0.)), size(px(w), px(h))),
+            Corners::default(),
+            img.clone(),
+            0,
+            false,
+        );
+        // Atlas eviction: retire the image from two frames ago so the sprite
+        // atlas holds a handful of tiles instead of one per frame forever.
+        thread_local! {
+            static RING: std::cell::RefCell<Vec<Arc<gpui::RenderImage>>> =
+                const { std::cell::RefCell::new(Vec::new()) };
+        }
+        RING.with(|ring| {
+            let mut ring = ring.borrow_mut();
+            ring.push(img);
+            while ring.len() > 2 {
+                let old = ring.remove(0);
+                let _ = win.drop_image(old);
+            }
+        });
     }
     fn stage(&mut self, color: usize, beat: usize) {
         let (cx, h) = (self.w / 2., self.h);
@@ -1126,11 +1143,6 @@ impl Render for RaceView {
         // Victory routine: 5 s orbiting the winner on track, then the podium
         // pops up and Meanut slides to centre over the next second.
         let victory = n(&d[6]["victory"]);
-        let travel = if mood == "win" && victory >= 5. {
-            1. - (1. - (victory - 5.).clamp(0., 1.)).powi(3)
-        } else {
-            0.
-        };
         let beat = if mood == "win" {
             ((now - self.3) * 10.) as usize
         } else {
@@ -1162,11 +1174,17 @@ impl Render for RaceView {
                             fade_tree: false,
                             pixels: vec![INK; (gw * gh) as usize],
                         };
-                        if mood == "win" && victory >= 5. {
+                        let show_stage = mood == "win" && victory >= 5.;
+                        if show_stage {
                             paint.stage(n(&scene[5][0][8]) as usize / 72, beat);
                         } else {
                             paint.draw(&Cam::new(&scene, gw, gh), &scene);
                         }
+                        let travel = if show_stage {
+                            1. - (1. - (victory - 5.).clamp(0., 1.)).powi(3)
+                        } else {
+                            0.
+                        };
                         paint.mascot(mood, beat, travel);
                         paint.present(win, w, h);
                     },
@@ -1625,6 +1643,18 @@ impl Render for RaceView {
     }
 }
 fn main() {
+    // Windows schedules thread timers in 15.6 ms quanta by default, which
+    // would cap the 16 ms repaint timer at ~30 Hz. Ask for 1 ms resolution.
+    #[cfg(target_os = "windows")]
+    {
+        #[link(name = "winmm")]
+        unsafe extern "system" {
+            fn timeBeginPeriod(u: u32) -> u32;
+        }
+        unsafe {
+            timeBeginPeriod(1);
+        }
+    }
     let feed = Arc::new(Mutex::new(Arc::new(Value::Null)));
     let shared = feed.clone();
     std::thread::spawn(move || receive(shared));
